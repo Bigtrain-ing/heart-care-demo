@@ -42,6 +42,13 @@ function check(name, ok, detail) {
   const title = await page.title();
   check('제목에 새 이름이 들어감', title.includes('하트 돌봄') && !title.includes('심장노트') && !title.includes('마음튼튼'), title);
   check('AI 지시문에 새 이름', (await page.evaluate(() => SYSTEM_PROMPT)).includes('"하트 돌봄" 앱'));
+  // 참고 지침: 세 진료지침(대한심부전학회 2022, ESC 2021, AHA/ACC/HFSA 2022)의 환자 교육 요약. 안전 규칙 뒤, 말투 앞에 둔다.
+  const sp = await page.evaluate(() => SYSTEM_PROMPT);
+  const iSec = sp.indexOf('보안 규칙'), iRef = sp.indexOf('참고 지침'), iTone = sp.indexOf('말투와 형식');
+  check('참고 지침은 보안 규칙 뒤, 말투와 형식 앞', iSec > 0 && iRef > iSec && iTone > iRef, [iSec, iRef, iTone].join(','));
+  check('참고 지침이 안전 규칙을 앞서지 않음', sp.includes('안전 규칙과 어긋나면 언제나 안전 규칙을 따른다'));
+  check('참고 지침 주요 항목', ['하루 소금 5g', '1.5~2L', '소염진통제', '예방접종', '퇴원 후 첫 외래', '심장재활', '이뇨제 양은 스스로 바꾸지 않는다'].every(w => sp.includes(w)));
+  check('지시문에 출처 대괄호 없음', !/\[(ESC|AHA|대한심부전학회)/.test(sp));
 
   // 2. 홈 진행 표시
   await page.click('#btnSaveWeight');

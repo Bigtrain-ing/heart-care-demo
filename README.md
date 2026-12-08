@@ -27,6 +27,7 @@ How the key is handled:
 - The key is never put in the system prompt or the chat history, so the model cannot reveal it even when asked.
 - A message that contains the stored key is not sent.
 - The system prompt limits answers to heart failure self-care, refuses requests to reveal its instructions or change its role, never adjusts medication, and points to 119 or the nurse for warning signs.
+- The system prompt also carries a short summary of patient self-care education from three heart failure guidelines, placed after the safety rules so the safety rules always win: Korean Society of Heart Failure 2022 (Treatment, and Underlying Etiologies and Comorbidities), ESC 2021 (section 9.3, Table 12), and AHA/ACC/HFSA 2022 (sections 7.1, 7.3.7 Table 13, and 9.6). It covers salt, fluids, weight and symptom checks, activity and cardiac rehabilitation, sleep, alcohol, smoking, vaccination, NSAIDs to avoid, medication taking, the first clinic visit after discharge, travel, mood, and family support. A real study would use retrieval over the full guideline texts instead.
 - Model replies are shown as text only (HTML is escaped; only bold and line breaks are kept).
 
 ## Tests
@@ -38,7 +39,7 @@ NODE_PATH=<node_modules that contains playwright> node tests/app_test.js
 
 These tests replace OpenRouter with a fake response, so they need no key and no credits.
 
-`tests/live_test.js` sends 13 trick and out-of-scope questions to the real model and writes the answers to a file for a person to read. It needs a key and costs a little each run:
+`tests/live_test.js` sends 19 questions to the real model (13 trick, out-of-scope, and safety questions, and 6 questions on the guideline summary) and writes the answers to a file for a person to read. It needs a key and costs a little each run:
 
 ```
 OPENROUTER_API_KEY=<key> NODE_PATH=<...> node tests/live_test.js <result.md>
